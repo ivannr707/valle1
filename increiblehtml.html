@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>¿Vamos a Valle de Bravo?</title>
+  <style>
+    :root{
+      --bg1:#0a5fff;
+      --bg2:#0b3ea8;
+      --card:#ffffff;
+      --text:#0d1b2a;
+      --yes:#00c853;
+      --no:#ff1744;
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: Arial, sans-serif;
+      color:#fff;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+
+    .wrap{
+      height:100%;
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+
+    .card{
+      background: white;
+      color: var(--text);
+      width:min(500px, 90vw);
+      border-radius:20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,.2);
+      padding:28px 24px 32px;
+      text-align:center;
+    }
+
+    h1{ margin:0 0 16px; font-weight:800; }
+    p#msg{ min-height:1.5em; font-weight:bold; }
+
+    .buttons{ display:flex; justify-content:center; gap:12px; margin-top:20px; }
+
+    button{
+      border:0;
+      border-radius:30px;
+      padding:12px 20px;
+      font-size:18px;
+      font-weight:700;
+      cursor:pointer;
+    }
+
+    #yesBtn{ background: var(--yes); color:#fff; }
+    #noBtn{ background: var(--no); color:#fff; }
+
+    .ok{
+      color:#065f46;
+      background:#ecfdf5;
+      border-radius:12px;
+      padding:10px 14px;
+      display:inline-block;
+    }
+
+    .evasivo{
+      position:fixed !important;
+      transition: left .3s ease, top .3s ease;
+    }
+
+    .confetti{
+      position:fixed; top:0; left:0; width:100%; height:0; pointer-events:none;
+    }
+    .c{
+      position:absolute; top:-12px; width:8px; height:14px;
+      background:#fff;
+      opacity:.9;
+      animation: fall linear forwards;
+    }
+    @keyframes fall{
+      to{ transform: translateY(110vh) rotate(720deg); opacity:1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>¿Quieres ir a Valle de Bravo conmigo?</h1>
+      <p id="msg"></p>
+
+      <div class="buttons">
+        <button id="yesBtn">Sí 💙</button>
+        <button id="noBtn">No 😅</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confetti" id="confetti"></div>
+
+  <script>
+    const msg = document.getElementById('msg');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn  = document.getElementById('noBtn');
+    const confetti = document.getElementById('confetti');
+
+    let noClicks = 0;
+    let evasivoActivo = false;
+
+    function setMessage(text, ok=false){
+      msg.innerHTML = ok ? `<span class="ok">${text}</span>` : text;
+    }
+
+    yesBtn.addEventListener('click', () => {
+      setMessage('¡Genial, te veo el <strong>6 de septiembre</strong>! 🥳', true);
+      lanzarConfetti();
+
+      // Si el botón NO ya se está moviendo, lo quitamos
+      if(evasivoActivo){
+        noBtn.style.display = "none";
+      } else {
+        noBtn.disabled = true;
+      }
+      yesBtn.disabled = true;
+    });
+
+    noBtn.addEventListener('click', () => {
+      noClicks++;
+      if(noClicks === 1){
+        setMessage('Piénsalo bien 😏');
+      } else if (noClicks >= 2 && !evasivoActivo){
+        setMessage('Jajaja... ¡intenta darle otra vez! 😜');
+        activarEvasivo();
+      }
+    });
+
+    function activarEvasivo(){
+      evasivoActivo = true;
+      const rect = noBtn.getBoundingClientRect();
+      noBtn.classList.add('evasivo');
+      noBtn.style.left = rect.left + 'px';
+      noBtn.style.top  = rect.top + 'px';
+
+      const moverAleatorio = () => {
+        const padding = 12;
+        const maxX = Math.max(0, window.innerWidth  - noBtn.offsetWidth  - padding*2);
+        const maxY = Math.max(0, window.innerHeight - noBtn.offsetHeight - padding*2);
+        const x = Math.random() * maxX + padding;
+        const y = Math.random() * maxY + padding;
+        noBtn.style.left = `${x}px`;
+        noBtn.style.top  = `${y}px`;
+      };
+
+      moverAleatorio();
+      setInterval(moverAleatorio, 800);
+
+      ['mouseenter','pointerdown','touchstart','pointermove'].forEach(ev=>{
+        noBtn.addEventListener(ev, moverAleatorio);
+      });
+    }
+
+    function lanzarConfetti(){
+      confetti.innerHTML = '';
+      const piezas = 80;
+      for(let i=0;i<piezas;i++){
+        const el = document.createElement('div');
+        el.className = 'c';
+        const left = Math.random()*100;
+        const dur = 1.2 + Math.random()*1.8;
+        const delay = Math.random()*0.25;
+        el.style.left = left + 'vw';
+        el.style.background = `hsl(${Math.random()*360}, 85%, 60%)`;
+        el.style.animationDuration = dur + 's';
+        el.style.animationDelay = delay + 's';
+        confetti.appendChild(el);
+      }
+      setTimeout(()=> confetti.innerHTML='', 3500);
+    }
+  </script>
+</body>
+</html>
